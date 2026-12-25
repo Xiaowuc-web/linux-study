@@ -1,0 +1,11 @@
+# CMake 构建目录和编译产物
+/build/
+*.o
+*.out
+*.a
+*.so
+
+# 直接在源码目录编译生成的可执行文件
+/study_test/demo
+/study_test/my_ctrl
+/study_test/pipe_demo

@@ -1,0 +1,43 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include <stdio.h>
+#include <signal.h>
+#include <string.h>   // memset
+#include <unistd.h>   // sleep, getpid
+
+static volatile sig_atomic_t g_running = 1;
+
+void handle_signal(int sig)
+{
+    (void)sig;
+    g_running = 0;
+}
+
+int main(void)
+{
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = handle_signal;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+
+    if (sigaction(SIGINT, &sa, NULL) == -1 ||
+        sigaction(SIGTERM, &sa, NULL) == -1)
+    {
+        perror("sigaction");
+        return 1;
+    }
+
+    printf("程序启动，PID = %d（按 Ctrl+C 测试优雅退出）\n", getpid());
+
+    int count = 0;
+    while (g_running)
+    {
+        printf("[%d] 正常工作中...\n", ++count);
+        sleep(1);
+    }
+
+    printf("\n收到退出信号，正在关闭设备并保存数据...\n");
+    printf("已安全退出！\n");
+    return 0;
+}
